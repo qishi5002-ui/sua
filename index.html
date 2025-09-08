@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XeinHack - Game Keys Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333;}
+.container{max-width:1200px;margin:0 auto;padding:20px;}
+.header{text-align:center;margin-bottom:40px;padding:30px 0;}
+.header h1{font-size:3rem;color:white;text-shadow:2px 2px 4px rgba(0,0,0,0.3);margin-bottom:10px;}
+.header p{font-size:1.2rem;color:rgba(255,255,255,0.9);}
+.reminder-note{background:linear-gradient(45deg,#ff6b6b,#ee5a52);color:white;padding:15px 20px;border-radius:10px;text-align:center;margin-bottom:30px;font-weight:bold;box-shadow:0 5px 15px rgba(255,107,107,0.3);}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px;margin-bottom:40px;}
+.product-card{background:white;border-radius:15px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.2);transition:transform 0.3s ease,box-shadow 0.3s ease;text-align:center;}
+.product-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,0.3);}
+.product-icon{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.delta-icon{background:linear-gradient(135deg,#2c3e50,#34495e);color:#e74c3c;}
+.pubg-icon{background:linear-gradient(135deg,#ff9500,#ffb84d);color:white;}
+.product-title{font-size:1.5rem;font-weight:bold;margin-bottom:10px;color:#333;}
+.product-price{font-size:1.2rem;font-weight:bold;color:#667eea;margin:20px 0 15px 0;}
+.buy-btn{background:linear-gradient(45deg,#667eea,#764ba2);color:white;border:none;padding:12px 30px;border-radius:25px;font-size:1rem;font-weight:bold;cursor:pointer;transition:transform 0.2s ease;width:100%;}
+.buy-btn:hover{transform:scale(1.05);}
+.back-btn{background:#6c757d;color:white;border:none;padding:12px 30px;border-radius:25px;cursor:pointer;margin-top:20px;display:inline-block;}
+/* Hamburger */
+.hamburger-menu{position:fixed;top:20px;left:20px;z-index:2000;cursor:pointer;}
+.hamburger-lines span{display:block;width:30px;height:3px;margin:6px 0;background-color:white;transition:all 0.3s ease;}
+.menu-links{display:none;position:fixed;top:60px;left:20px;background:rgba(0,0,0,0.9);border-radius:10px;flex-direction:column;padding:15px 25px;z-index:2000;}
+.menu-links a{color:white;text-decoration:none;padding:10px 0;font-size:1.1rem;font-weight:bold;transition:color 0.3s ease;}
+.menu-links a:hover{color:#667eea;}
+#recentPurchase{position:fixed;bottom:10px;left:10px;background:#333;color:white;padding:8px 12px;border-radius:5px;display:none;font-size:0.8rem;z-index:3000;}
+#productPage,#checkoutPage,#receiptPage,#trackPage,#adminPage{display:none;}
+#productPage{flex-direction:column;display:none;}
+#durationGrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px;font-size:1.1rem;}
+#productUSDT{margin-top:15px;font-weight:bold;font-size:1rem;}
+</style>
+</head>
+<body>
+
+<!-- Hamburger -->
+<div class="hamburger-menu" id="hamburgerMenu">
+  <div class="hamburger-lines" id="hamburgerLines">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="menu-links" id="menuLinks">
+    <a href="#" onclick="showSection('store')">Home</a>
+    <a href="#" onclick="showSection('track')">Track Order</a>
+    <a href="#" onclick="showSection('admin')">Admin Login</a>
+  </div>
+</div>
+
+<div id="recentPurchase"></div>
+
+<!-- Store Page -->
+<div class="container" id="storePage">
+  <div class="header">
+    <h1>🎮 XeinHack</h1>
+    <p>Your Premium Game Keys Store</p>
+  </div>
+
+  <div class="reminder-note">
+    📸 REMINDER: Please screenshot crypto payment and receipt
+  </div>
+
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="product-icon delta-icon">⚔️</div>
+      <div class="product-title">Delta Key</div>
+      <div class="product-price">Starting from $5</div>
+      <button class="buy-btn" onclick="openProductPage('Delta Key')">View Options</button>
+    </div>
+    <div class="product-card">
+      <div class="product-icon pubg-icon">🎯</div>
+      <div class="product-title">PUBG Key</div>
+      <div class="product-price">Starting from $4</div>
+      <button class="buy-btn" onclick="openProductPage('PUBG Key')">View Options</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product Page -->
+<div class="container" id="productPage">
+  <button onclick="showSection('store')" class="back-btn">← Back to Store</button>
+  <h2 id="productTitle"></h2>
+  <div id="durationGrid"></div>
+  <p id="productUSDT"></p>
+  <button class="checkout-btn" onclick="openCheckoutPage()">Proceed to Checkout</button>
+</div>
+
+<script>
+// Hamburger toggle
+const hamburger=document.getElementById('hamburgerLines');
+const menuLinks=document.getElementById('menuLinks');
+hamburger.addEventListener('click',()=>{menuLinks.style.display=menuLinks.style.display==='flex'?'none':'flex';});
+document.querySelectorAll('.menu-links a').forEach(link=>{link.addEventListener('click',()=>{menuLinks.style.display='none';});});
+
+// Orders & Recent purchase
+let currentProduct='';
+let currentPrice='';
+let orders=[];
+
+const profitTable={
+  "Delta Key":{"1 day - $5":2,"3 days - $8":3,"7 days - $12":3,"30 days - $23":5},
+  "PUBG Key":{"1 day - $4":2,"3 days - $7":3,"7 days - $11":4,"30 days - $22":7}
+};
+
+// Recent Purchase
+function showRecentPurchase(){
+  const users=['j****e','a****y','m****n','k****r','s****t'];
+  const products=['Delta Key','PUBG Key'];
+  const user=users[Math.floor(Math.random()*users.length)];
+  const product=products[Math.floor(Math.random()*products.length)];
+  const mins=Math.floor(Math.random()*59)+1;
+  const popup=document.getElementById('recentPurchase');
+  popup.textContent=`User: ${user} bought ${product} ${mins} minutes ago`;
+  popup.style.display='block';
+  setTimeout(()=>{popup.style.display='none';},5000);
+}
+setInterval(showRecentPurchase,8000);
+
+// Product page
+function openProductPage(productName){
+  currentProduct=productName;
+  document.getElementById('storePage').style.display='none';
+  document.getElementById('productPage').style.display='flex';
+  document.getElementById('productTitle').textContent=productName;
+
+  const durationGrid=document.getElementById('durationGrid');
+  durationGrid.innerHTML='';
+  const durations=Object.keys(profitTable[productName]);
+  durations.forEach(d=>{
+    const div=document.createElement('div');
+    div.style.padding='10px'; div.style.border='1px solid #ccc'; div.style.borderRadius='8px'; div.style.cursor='pointer';
+    div.textContent='🔑 '+d;
+    div.onclick=()=>{currentPrice=d; document.getElementById('productUSDT').textContent=`USDT Price: ${d.split('$')[1]} USDT`;};
+    durationGrid.appendChild(div);
+  });
+  document.getElementById('productUSDT').textContent='';
+}
+function openCheckoutPage(){
+  if(!currentPrice){alert('Select duration first'); return;}
+  showSection('checkout');
+  document.getElementById('selectedProductCheckout').textContent=`${currentProduct} - ${currentPrice}`;
+}
+</script>
+<!-- Checkout Page -->
+<div class="container" id="checkoutPage">
+  <button onclick="showSection('product')" class="back-btn">← Back to Product</button>
+  <h2>Checkout</h2>
+  <p id="selectedProductCheckout"></p>
+  <div style="display:grid; grid-template-columns:1fr; gap:15px; border:1px solid #ccc; padding:20px; border-radius:10px;">
+    <div class="form-group">
+      <label for="telegramUsername">Telegram Username *</label>
+      <input type="text" id="telegramUsername" placeholder="@username" required>
+    </div>
+    <div class="payment-info" style="border:1px solid #ccc; padding:15px; border-radius:8px;">
+      <h3>💳 Payment Information</h3>
+      <p><strong>Network:</strong> TRC-20</p>
+      <div class="address-box" style="border:1px solid #ccc; padding:10px; border-radius:5px; overflow:hidden;">
+        <p><strong>Wallet Address:</strong></p>
+        <p class="address-text" id="walletAddress" style="font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">TEwKbkNdXqvNUG951nYTCRF6UjLGBn7pqc</p>
+        <button type="button" class="copy-btn" onclick="copyAddress()">Copy</button>
+      </div>
+    </div>
+    <button class="checkout-btn" onclick="submitCheckout()">Submit Payment</button>
+  </div>
+</div>
+
+<!-- Receipt Page -->
+<div class="container" id="receiptPage">
+  <button onclick="showSection('store')" class="back-btn">← Back to Store</button>
+  <h2>Receipt</h2>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; border:1px solid #ccc; padding:20px; border-radius:10px;">
+    <div><strong>Order ID</strong></div><div id="receiptOrderId"></div>
+    <div><strong>Product</strong></div><div id="receiptProduct"></div>
+    <div><strong>Duration & Price</strong></div><div id="receiptPrice"></div>
+    <div><strong>Telegram</strong></div><div id="receiptTelegram"></div>
+    <div><strong>Date</strong></div><div id="receiptDate"></div>
+    <div><strong>Time</strong></div><div id="receiptTime"></div>
+    <div><strong>Payment Method</strong></div><div>TRC-20 Wallet</div>
+    <div><strong>Wallet Address</strong></div><div id="receiptWallet">TEwKbkNdXqvNUG951nYTCRF6UjLGBn7pqc</div>
+  </div>
+  <div class="telegram-contact" style="margin-top:20px; text-align:center; background:linear-gradient(45deg,#0088cc,#229ED9); color:white; padding:15px; border-radius:10px;">
+    <h3>📱 Contact for Key Delivery</h3>
+    <a href="https://t.me/cocomelonqueen" class="telegram-link" target="_blank" style="color:white; text-decoration:none; font-weight:bold;">@cocomelonqueen</a>
+    <div class="important-note" style="background:#fff3cd; color:#856404; margin-top:10px; padding:10px; border-radius:5px;">📋 NOTE: Send BOTH payment screenshot and this receipt to the telegram account above</div>
+  </div>
+</div>
+
+<!-- Track Order Page -->
+<div class="container" id="trackPage">
+  <button onclick="showSection('store')" class="back-btn">← Back to Store</button>
+  <h2>Track Order</h2>
+  <div style="margin-top:20px;">
+    <button onclick="trackOrderPrompt()" class="checkout-btn">Enter Order ID</button>
+  </div>
+</div>
+
+<script>
+// Show selected section
+function showSection(section){
+  ['storePage','productPage','checkoutPage','receiptPage','trackPage','adminPage'].forEach(s=>{
+    document.getElementById(s).style.display='none';
+  });
+  if(section==='store') document.getElementById('storePage').style.display='block';
+  if(section==='product') document.getElementById('productPage').style.display='flex';
+  if(section==='checkout') document.getElementById('checkoutPage').style.display='block';
+  if(section==='receipt') document.getElementById('receiptPage').style.display='block';
+  if(section==='track') document.getElementById('trackPage').style.display='block';
+  if(section==='admin') adminLoginPrompt();
+}
+
+// Copy Wallet
+function copyAddress(){
+  const address=document.getElementById('walletAddress').textContent;
+  navigator.clipboard.writeText(address);
+  alert('Wallet address copied!');
+}
+
+// Checkout Submit
+function submitCheckout(){
+  const telegram=document.getElementById('telegramUsername').value.trim();
+  if(!telegram){alert('Enter Telegram username'); return;}
+  const order={
+    orderId:'XH'+Date.now().toString().slice(-6)+Math.random().toString(36).substr(2,3).toUpperCase(),
+    product:currentProduct,
+    price:currentPrice,
+    telegram:telegram,
+    date:new Date(),
+    status:'Pending'
+  };
+  orders.push(order);
+  showReceipt(order);
+}
+
+// Show Receipt
+function showReceipt(order){
+  document.getElementById('receiptOrderId').textContent=order.orderId;
+  document.getElementById('receiptProduct').textContent=order.product;
+  document.getElementById('receiptPrice').textContent=order.price;
+  document.getElementById('receiptTelegram').textContent=order.telegram;
+  document.getElementById('receiptDate').textContent=order.date.toLocaleDateString();
+  document.getElementById('receiptTime').textContent=order.date.toLocaleTimeString();
+  showSection('receipt');
+}
+
+// Track Order
+function trackOrderPrompt(){
+  const orderId=prompt("Enter your Order ID to track:");
+  if(!orderId) return;
+  const order=orders.find(o=>o.orderId===orderId.trim());
+  if(order){
+    alert(`Order ID: ${order.orderId}\nProduct: ${order.product}\nDuration & Price: ${order.price}\nTelegram: ${order.telegram}\nDate: ${order.date.toLocaleDateString()} ${order.date.toLocaleTimeString()}\nStatus: ${order.status}`);
+  } else alert("Order not found!");
+}
+</script>
+<!-- Admin Page -->
+<div class="container" id="adminPage">
+  <button onclick="showSection('store')" class="back-btn">← Back to Store</button>
+  <h2>Admin Panel</h2>
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; border-bottom:2px solid #333; padding-bottom:10px; margin-bottom:15px; font-weight:bold;">
+    <div>Order ID</div>
+    <div>Product & Duration</div>
+    <div>Telegram</div>
+    <div>Date & Time</div>
+  </div>
+  <div id="ordersList"></div>
+</div>
+
+<script>
+// Admin Login
+function adminLoginPrompt(){
+  const password=prompt("Enter Admin Password:");
+  if(password!=="80256348$"){alert("Incorrect password"); return;}
+  openAdminPage();
+}
+
+function openAdminPage(){
+  showSection('admin');
+  renderAdminOrders();
+}
+
+// Render Admin Orders
+function renderAdminOrders(){
+  const ordersList=document.getElementById('ordersList');
+  ordersList.innerHTML='';
+  orders.forEach((o,i)=>{
+    const row=document.createElement('div');
+    row.style.display='grid';
+    row.style.gridTemplateColumns='2fr 2fr 2fr 2fr';
+    row.style.gap='10px';
+    row.style.border='1px solid #ccc';
+    row.style.padding='8px';
+    row.style.marginBottom='5px';
+    row.style.alignItems='center';
+    row.innerHTML=`
+      <div>${o.orderId}</div>
+      <div>${o.product} - ${o.price}</div>
+      <div>${o.telegram}</div>
+      <div>${o.date.toLocaleDateString()} ${o.date.toLocaleTimeString()}</div>
+      <div>
+        <button onclick="changeStatus(${i},'Pending')">Pending</button>
+        <button onclick="changeStatus(${i},'Delivered')">Delivered</button>
+        <button onclick="changeStatus(${i},'Cancelled')">Cancelled</button>
+        <button onclick="deleteOrder(${i})" style="background:red; color:white;">Delete</button>
+      </div>
+    `;
+    ordersList.appendChild(row);
+  });
+}
+
+// Change Order Status
+function changeStatus(index,newStatus){
+  orders[index].status=newStatus;
+  renderAdminOrders();
+}
+
+// Delete Order
+function deleteOrder(index){
+  if(confirm('Are you sure you want to delete this order?')){
+    orders.splice(index,1);
+    renderAdminOrders();
+  }
+}
+</script>
+
+</body>
+</html>
